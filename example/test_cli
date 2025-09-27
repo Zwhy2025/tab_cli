@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Simple demo CLI for Tab-CLI completion output."""
+
+import argparse
+
+def create_parser() -> argparse.ArgumentParser:
+    """Create the top-level argument parser."""
+
+    parser = argparse.ArgumentParser(
+        prog="test_cli",
+        description="Demo CLI for tab-cli completion testing",
+    )
+
+    parser.add_argument(
+        "--config",
+        type=str,
+        help="Path to a configuration file",
+        metavar="FILE",
+    )
+
+    subparsers = parser.add_subparsers(dest="command", help="available commands")
+
+    start_parser = subparsers.add_parser("start", help="Start the service")
+    start_parser.add_argument("--port", type=int, help="Listen port")
+    start_parser.add_argument(
+        "--env",
+        choices=["prod", "staging", "dev"],
+        help="Target environment",
+    )
+
+    start_subparsers = start_parser.add_subparsers(dest="subcommand", help="start modes")
+
+    worker_parser = start_subparsers.add_parser("worker", help="Launch worker processes")
+    worker_parser.add_argument("--count", type=int, help="Number of workers")
+
+    subparsers.add_parser("stop", help="Stop the service")
+
+    status_parser = subparsers.add_parser("status", help="Show service status")
+    status_parser.add_argument("--verbose", action="store_true", help="Print details")
+
+    return parser
+
+
+def handle_start(args: argparse.Namespace) -> None:
+    """Handle the `start` command."""
+
+    print("Starting service...")
+
+    if getattr(args, "port", None):
+        print(f"Listening on port: {args.port}")
+
+    if getattr(args, "env", None):
+        print(f"Environment: {args.env}")
+
+    if getattr(args, "subcommand", None) == "worker":
+        print("Worker mode enabled")
+        if getattr(args, "count", None):
+            print(f"Worker count: {args.count}")
+    else:
+        print("Running primary service")
+
+    print("Service started successfully")
+
+
+def handle_stop(_: argparse.Namespace) -> None:
+    """Handle the `stop` command."""
+
+    print("Stopping service...")
+    print("Service stopped")
+
+
+def handle_status(args: argparse.Namespace) -> None:
+    """Handle the `status` command."""
+
+    print("Service status:")
+
+    if args.verbose:
+        print("  Mode: verbose")
+        print("  Config: /etc/test_cli/config.yaml")
+        print("  Port: 8080")
+        print("  Environment: development")
+
+    print("  State: running")
+    print("  Uptime: 2h30m")
+
+
+def main() -> None:
+    """Entrypoint for the demo CLI."""
+
+    parser = create_parser()
+    args = parser.parse_args()
+
+    if getattr(args, "config", None):
+        print(f"Using config file: {args.config}")
+
+    if args.command == "start":
+        handle_start(args)
+    elif args.command == "stop":
+        handle_stop(args)
+    elif args.command == "status":
+        handle_status(args)
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

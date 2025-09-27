@@ -1,0 +1,27 @@
+# Sample YAML specification demonstrating the Tab-CLI schema.
+# Copy and adjust this file to match your own command line tool.
+
+tool:
+  name: test_cli
+  version: 1.0.0
+  summary: "Demo tool showcasing YAML-driven completion"
+  shell: bash
+
+  globals:
+    - name: --help
+    - name: --config
+
+  commands:
+    - name: start
+      options:
+        - name: --port
+        - name: --env
+          choices: [prod, staging, dev]
+      subcommands:
+        - name: worker
+          options:
+            - name: --count
+    - name: stop
+    - name: status
+      options:
+        - name: --verbose
